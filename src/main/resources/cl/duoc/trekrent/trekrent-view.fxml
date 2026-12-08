@@ -1,0 +1,148 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+<?import javafx.geometry.Insets?>
+<?import javafx.scene.control.*?>
+<?import javafx.scene.layout.*?>
+
+<BorderPane xmlns="http://javafx.com/javafx/21"
+            xmlns:fx="http://javafx.com/fxml/1"
+            fx:controller="cl.duoc.trekrent.controlador.TrekRentController"
+            prefWidth="980.0" prefHeight="650.0">
+
+    <top>
+        <VBox style="-fx-background-color: #1B4332; -fx-padding: 15 20;">
+            <Label text="TrekRent - Sistema de Gestión de Arriendos Outdoor"
+                   style="-fx-text-fill: white; -fx-font-size: 20px; -fx-font-weight: bold;"/>
+            <Label text="Administración de Clientes, Carpas y Bicicletas (MVC + DAO + MySQL)"
+                   style="-fx-text-fill: #B7E4C7; -fx-font-size: 12px;"/>
+        </VBox>
+    </top>
+
+    <center>
+        <TabPane tabClosingPolicy="UNAVAILABLE">
+
+            <!-- ==================== PESTAÑA 1: GESTIÓN DE ARRIENDOS ==================== -->
+            <Tab text="Gestión de Arriendos">
+                <VBox spacing="12.0">
+                    <padding>
+                        <Insets top="15.0" right="15.0" bottom="15.0" left="15.0"/>
+                    </padding>
+
+                    <TitledPane text="Registrar Nuevo Arriendo" collapsible="false">
+                        <GridPane hgap="12.0" vgap="10.0">
+                            <padding>
+                                <Insets top="10.0" right="10.0" bottom="10.0" left="10.0"/>
+                            </padding>
+
+                            <Label text="Código Arriendo:" GridPane.rowIndex="0" GridPane.columnIndex="0"/>
+                            <TextField fx:id="txtArriendoCodigo" promptText="Ej: ARR-001" GridPane.rowIndex="0" GridPane.columnIndex="1"/>
+
+                            <Label text="Cliente:" GridPane.rowIndex="0" GridPane.columnIndex="2"/>
+                            <ComboBox fx:id="cmbCliente" prefWidth="220.0" promptText="Seleccione cliente..." GridPane.rowIndex="0" GridPane.columnIndex="3"/>
+
+                            <Label text="Tipo Equipo:" GridPane.rowIndex="0" GridPane.columnIndex="4"/>
+                            <ComboBox fx:id="cmbTipoEquipo" prefWidth="150.0" GridPane.rowIndex="0" GridPane.columnIndex="5"/>
+
+                            <Label text="Días:" GridPane.rowIndex="1" GridPane.columnIndex="0"/>
+                            <TextField fx:id="txtDias" promptText="Ej: 3" GridPane.rowIndex="1" GridPane.columnIndex="1"/>
+
+                            <Label text="Tarifa Diaria ($):" GridPane.rowIndex="1" GridPane.columnIndex="2"/>
+                            <TextField fx:id="txtTarifaDiaria" promptText="Ej: 15000" GridPane.rowIndex="1" GridPane.columnIndex="3"/>
+
+                            <Label fx:id="lblAtributoEspecifico" text="Capacidad (personas):" GridPane.rowIndex="1" GridPane.columnIndex="4"/>
+                            <TextField fx:id="txtAtributoEspecifico" promptText="Ej: 4" GridPane.rowIndex="1" GridPane.columnIndex="5"/>
+
+                            <Label text="Descuento % (opc.):" GridPane.rowIndex="2" GridPane.columnIndex="0"/>
+                            <TextField fx:id="txtDescuento" promptText="Ej: 10" GridPane.rowIndex="2" GridPane.columnIndex="1"/>
+
+                            <HBox spacing="10.0" alignment="CENTER_LEFT" GridPane.rowIndex="2" GridPane.columnIndex="2" GridPane.columnSpan="4">
+                                <Button text="Calcular Vista Previa" onAction="#onCalcularVistaPrevia"/>
+                                <Label text="Total Estimado:" style="-fx-font-weight: bold;"/>
+                                <Label fx:id="lblTotalCalculado" text="\$0" style="-fx-text-fill: #1B4332; -fx-font-weight: bold; -fx-font-size: 14px;"/>
+                                <Region HBox.hgrow="ALWAYS"/>
+                                <Button text="Registrar Arriendo" onAction="#onRegistrarArriendo"
+                                        style="-fx-background-color: #2D6A4F; -fx-text-fill: white; -fx-font-weight: bold;"/>
+                                <Button text="Limpiar" onAction="#onLimpiarArriendo"/>
+                            </HBox>
+                        </GridPane>
+                    </TitledPane>
+
+                    <HBox spacing="10.0" alignment="CENTER_LEFT">
+                        <Label text="Filtrar por Estado:" style="-fx-font-weight: bold;"/>
+                        <ComboBox fx:id="cmbFiltroEstado" prefWidth="150.0"/>
+                        <Region HBox.hgrow="ALWAYS"/>
+                        <Button text="Marcar ENTREGADO" onAction="#onMarcarEntregado"
+                                style="-fx-background-color: #E9C46A; -fx-font-weight: bold;"/>
+                        <Button text="Marcar DEVUELTO" onAction="#onMarcarDevuelto"
+                                style="-fx-background-color: #52B788; -fx-text-fill: white; -fx-font-weight: bold;"/>
+                        <Button text="Eliminar Arriendo" onAction="#onEliminarArriendo"
+                                style="-fx-background-color: #E76F51; -fx-text-fill: white;"/>
+                    </HBox>
+
+                    <TableView fx:id="tblArriendos" VBox.vgrow="ALWAYS">
+                        <columns>
+                            <TableColumn fx:id="colArrCodigo" text="Código" prefWidth="90.0"/>
+                            <TableColumn fx:id="colArrCliente" text="Cliente" prefWidth="170.0"/>
+                            <TableColumn fx:id="colArrTipo" text="Equipo" prefWidth="100.0"/>
+                            <TableColumn fx:id="colArrDetalle" text="Detalle Polimórfico" prefWidth="190.0"/>
+                            <TableColumn fx:id="colArrDias" text="Días" prefWidth="65.0"/>
+                            <TableColumn fx:id="colArrTarifa" text="Tarifa/Día" prefWidth="105.0"/>
+                            <TableColumn fx:id="colArrTotal" text="Total" prefWidth="110.0"/>
+                            <TableColumn fx:id="colArrEstado" text="Estado" prefWidth="110.0"/>
+                        </columns>
+                    </TableView>
+
+                    <HBox alignment="CENTER_RIGHT" spacing="8.0">
+                        <Label text="Ingresos Totales Acumulados:" style="-fx-font-weight: bold; -fx-font-size: 13px;"/>
+                        <Label fx:id="lblIngresosTotales" text="\$0"
+                               style="-fx-text-fill: #1B4332; -fx-font-weight: bold; -fx-font-size: 15px;"/>
+                    </HBox>
+                </VBox>
+            </Tab>
+
+            <!-- ==================== PESTAÑA 2: GESTIÓN DE CLIENTES ==================== -->
+            <Tab text="Gestión de Clientes">
+                <VBox spacing="12.0">
+                    <padding>
+                        <Insets top="15.0" right="15.0" bottom="15.0" left="15.0"/>
+                    </padding>
+
+                    <TitledPane text="Datos del Cliente" collapsible="false">
+                        <GridPane hgap="12.0" vgap="10.0">
+                            <padding>
+                                <Insets top="10.0" right="10.0" bottom="10.0" left="10.0"/>
+                            </padding>
+
+                            <Label text="Código Cliente:" GridPane.rowIndex="0" GridPane.columnIndex="0"/>
+                            <TextField fx:id="txtClienteCodigo" promptText="Ej: CL-001" GridPane.rowIndex="0" GridPane.columnIndex="1"/>
+
+                            <Label text="Nombre Completo:" GridPane.rowIndex="0" GridPane.columnIndex="2"/>
+                            <TextField fx:id="txtClienteNombre" promptText="Ej: Camila Soto" prefWidth="230.0" GridPane.rowIndex="0" GridPane.columnIndex="3"/>
+
+                            <Label text="Teléfono:" GridPane.rowIndex="0" GridPane.columnIndex="4"/>
+                            <TextField fx:id="txtClienteTelefono" promptText="Ej: +56912345678" GridPane.rowIndex="0" GridPane.columnIndex="5"/>
+
+                            <HBox spacing="10.0" GridPane.rowIndex="1" GridPane.columnIndex="0" GridPane.columnSpan="6">
+                                <Button text="Registrar Cliente" onAction="#onRegistrarCliente"
+                                        style="-fx-background-color: #2D6A4F; -fx-text-fill: white; -fx-font-weight: bold;"/>
+                                <Button text="Actualizar Seleccionado" onAction="#onActualizarCliente"/>
+                                <Button text="Eliminar Seleccionado" onAction="#onEliminarCliente"
+                                        style="-fx-background-color: #E76F51; -fx-text-fill: white;"/>
+                                <Button text="Limpiar Formulario" onAction="#onLimpiarCliente"/>
+                            </HBox>
+                        </GridPane>
+                    </TitledPane>
+
+                    <TableView fx:id="tblClientes" VBox.vgrow="ALWAYS">
+                        <columns>
+                            <TableColumn fx:id="colClienteCodigo" text="Código" prefWidth="140.0"/>
+                            <TableColumn fx:id="colClienteNombre" text="Nombre" prefWidth="350.0"/>
+                            <TableColumn fx:id="colClienteTelefono" text="Teléfono" prefWidth="220.0"/>
+                        </columns>
+                    </TableView>
+                </VBox>
+            </Tab>
+
+        </TabPane>
+    </center>
+</BorderPane>
